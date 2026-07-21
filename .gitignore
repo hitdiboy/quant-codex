@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# 环境
+.env
+.venv/
+venv/
+
+# 量化数据（不提交原始行情数据）
+*.csv
+*.parquet
+*.h5
+research/data/*.db
+research/data/*.sqlite
+
+# Cognee 临时数据
+%TEMP%\cognee_data\
+
+# IDE
+.vscode/
+.idea/
