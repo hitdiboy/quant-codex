@@ -7,6 +7,8 @@
     python scripts/experience_manager.py search "中国语文乱码"     -- 搜索经验
     python scripts/experience_manager.py index                 -- 索引本项目的 SOP 文件
     python scripts/experience_manager.py index --path <目录>   -- 索引指定项目的 SOP 文件
+    python scripts/experience_manager.py index --no-obsidian   -- 跳过 Obsidian 笔记
+    python scripts/experience_manager.py index --extra-path <目录>  -- 追加索引指定目录下的 .md
 """
 
 import os
@@ -19,6 +21,14 @@ from pathlib import Path
 _HERE = Path(__file__).resolve().parent
 _PROJECT_ROOT = _HERE.parent
 sys.path.insert(0, str(_PROJECT_ROOT))
+
+# Obsidian Vault 约定路径：Vault/<项目根目录同名文件夹>/
+OBSIDIAN_VAULT = Path(r"C:\Users\Administrator\Documents\Obsidian Vault")
+
+
+def obsidian_dir_for(project_root: Path) -> Path:
+    """返回本项目对应的 Obsidian 笔记文件夹（约定与项目根目录同名）。"""
+    return OBSIDIAN_VAULT / project_root.name
 
 
 def init_backend():
@@ -78,8 +88,8 @@ async def search_experience(query: str, dataset: str = "sop_experiences", top_k:
         return []
 
 
-async def index_project(root_path: str):
-    """索引项目中的所有 SOP 文件"""
+async def index_project(root_path: str, include_obsidian: bool = True, extra_paths=None):
+    """索引项目中的所有 SOP 文件，以及可选的 Obsidian 笔记与额外目录"""
     cognee, ctx = init_backend()
     root = Path(root_path).resolve()
     sop_dir = root / "_sop"
@@ -106,6 +116,30 @@ async def index_project(root_path: str):
         if ok: indexed += 1
         else: failed += 1
 
+    # Obsidian 笔记（约定：Vault/<项目名>/）
+    if include_obsidian:
+        obs_dir = obsidian_dir_for(root)
+        if obs_dir.exists():
+            print(f"\n  [INFO] 纳入 Obsidian 笔记目录: {obs_dir}")
+            for f in sorted(obs_dir.glob("**/*.md")):
+                ok = await index_sop_file(str(f), "sop_experiences")
+                if ok: indexed += 1
+                else: failed += 1
+        else:
+            print(f"\n  [INFO] Obsidian 笔记目录不存在，跳过: {obs_dir}")
+
+    # 额外目录（--extra-path，可多次）
+    for p in extra_paths or []:
+        extra = Path(p).resolve()
+        if not extra.exists():
+            print(f"  [WARN] 额外目录不存在，跳过: {extra}")
+            continue
+        print(f"  [INFO] 纳入额外目录: {extra}")
+        for f in sorted(extra.glob("**/*.md")):
+            ok = await index_sop_file(str(f), "sop_experiences")
+            if ok: indexed += 1
+            else: failed += 1
+
     print(f"\n[RESULT] 索引完成: {indexed} 成功, {failed} 失败")
 
     # 知识图谱构建已跳过（SiliconFlow API 速率限制，搜索使用向量相似度）
@@ -121,6 +155,8 @@ def main():
 
     idx_p = subparsers.add_parser("index", help="索引 SOP 文件")
     idx_p.add_argument("--path", default=None, help="项目根目录（默认当前目录）")
+    idx_p.add_argument("--no-obsidian", action="store_true", help="跳过对应的 Obsidian 笔记目录")
+    idx_p.add_argument("--extra-path", action="append", default=[], help="追加索引指定目录下的 .md，可多次")
 
     sch_p = subparsers.add_parser("search", help="搜索经验")
     sch_p.add_argument("query", help="搜索关键词")
@@ -128,7 +164,11 @@ def main():
     args = parser.parse_args()
     if args.command == "index":
         root = args.path or os.getcwd()
-        asyncio.run(index_project(root))
+        asyncio.run(index_project(
+            root,
+            include_obsidian=not args.no_obsidian,
+            extra_paths=args.extra_path,
+        ))
     elif args.command == "search":
         asyncio.run(search_experience(args.query))
     else:

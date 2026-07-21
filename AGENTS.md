@@ -32,3 +32,9 @@
 
 本项目与 Skill插件安装 项目共享同一个 Cognee 数据库（%TEMP%\cognee_data\），
 因此开局时搜索 Cognee 也能检索到插件项目里积累的经验教训。
+
+## Obsidian 笔记归属
+
+- 本项目所有 Obsidian 笔记统一放在 `Documents\Obsidian Vault\quant-trading\`
+- `scripts/experience_manager.py index` 会按约定自动把该文件夹下的 `.md` 纳入 Cognee 索引
+- 如需临时追加其他目录，使用 `--extra-path <目录>`；不想索引 Obsidian 时用 `--no-obsidian`
