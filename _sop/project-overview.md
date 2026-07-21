@@ -26,7 +26,7 @@
 - 全球多市场：IBKR
 
 ## 目录结构
-`
+```
 quant-trading/
 ├── AGENTS.md              # 开局引导
 ├── _sop/                  # 项目经验教训（SOP 体系）
@@ -37,7 +37,7 @@ quant-trading/
 │   ├── strategies/        # 策略代码
 │   └── notebooks/         # Jupyter 分析
 └── README.md
-`
+```
 
 ## 技术栈
 - 语言：Python 3.14+
