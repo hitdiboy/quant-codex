@@ -1,21 +1,32 @@
-# 量化交易系统经验教训
+# 项目教训（活跃经验）
 
-## 2026-07-21 — 项目初始化
+> 本文件只保留当前仍适用的经验教训。过时/已升格/废弃的条目已移入 _sop/archive/lessons-archive.md。
+> 用 rg "关键词" _sop/lessons.md 搜索。
 
-### 项目创建
-- 从 Skill插件安装 项目复制 SOP 骨架，适配量化交易场景
-- 跨项目共享 Cognee 索引，开局可搜索两项目经验
-- 全局 P16 强制归档后重建索引，本项目中自动遵守
+---
 
-## 2026-07-21 — Obsidian 笔记归属约定
+## 项目初始化
 
-- 用户已在 Obsidian 库中手动建立 `quant-trading/` 文件夹
-- 本项目所有 Obsidian 笔记（策略研究、回测记录、复盘、数据源踩坑、LLM 信号分析等）统一归到该文件夹，不散落到其他位置
-- Codex 在创建或建议 Obsidian 笔记路径时，默认前缀 `quant-trading/`
+### 从 Skill插件安装 项目复制 SOP 骨架
+**背景：** 项目创建时从 Skill插件安装 项目复制 SOP 骨架，适配量化交易场景。
+**规则：** 跨项目共享 SOP 设计模式，但每个项目根据自身领域适配具体内容。
 
-## 2026-07-21 — experience_manager 支持 Obsidian 索引
+### Obsidian 笔记归属约定
+**背景：** 用户已在 Obsidian 库中手动建立 `quant-trading/` 文件夹。
+**规则：** 本项目所有 Obsidian 笔记（策略研究、回测记录、复盘、数据源踩坑、LLM 信号分析等）统一归到该文件夹，不散落到其他位置。Codex 在创建或建议 Obsidian 笔记路径时，默认前缀 `quant-trading/`。
 
-- `scripts/experience_manager.py` 加入约定式 Obsidian 索引：默认自动扫描 `Documents\Obsidian Vault\<项目名>\` 下的 `.md`
-- 新增 `--no-obsidian` 跳过；`--extra-path <目录>` 可多次追加任意目录
-- 首次实测 6/6 成功（5 份 SOP + 1 份 `0-项目主页.md`）
-- 根因逻辑：Obsidian 是"决策与选型理由"层，Cognee 应能同时搜到"执行经验（_sop/）"和"决策思考（Obsidian）"
+---
+
+## 执行纪律
+
+### 跨项目审查反馈要先判断再采纳
+**背景：** 插件项目检查说量化项目的 AGENTS.md 硬编码了 `Documents\Obsidian Vault\quant-trading\` 路径，建议改掉。但该路径是用户明确建立的，不是风险。
+**规则：**
+- 收到跨项目审查反馈时，先对照当前项目的实际状态判断批评是否适用，再决定采纳或解释。
+- 不要因为"别人说了有问题"就直接改。先验证，再行动。
+- 尤其是用户明确建立过的路径、文件、约定，不要被外部反馈轻易推翻。
+
+---
+
+## 版本记录
+- 2026-07-27：精简重构。过时条目（Cognee相关）移入 _sop/archive/lessons-archive.md。
