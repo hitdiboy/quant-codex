@@ -71,3 +71,38 @@
 - 本轮起效：效率优先 ✓、最小改动 ✓、先看再改 ✓
 - 未触发：流程4（无排障）
 - 被绕过：输出纪律（工具参数外泄）
+## 2026-07-28 — 循环预防优化全面部署 + 策略工厂上线
+
+### 本日完成
+
+**SOP 体系（从插件项目同步循环预防优化）**
+- [x] AGENTS.md：新增「读工具地图」步骤，完整列出11个核心工具
+- [x] AGENTS.md：第7步「一轮即过」——开局最多一轮，不回头重查
+- [x] SOP.md 流程2「执行流程」：批次规划→逐个执行（产出即验证）→批次提交
+- [x] SOP.md 流程6「执行纪律」：批次先行 / 产出即验证 / 不返修 / 不回溯 / 单次例外
+
+**核心代码构建**
+- [x] strategies/factory.py：StrategyFactory（注册→expand→summary），支持自动参数网格展开
+- [x] engine/batch.py：run_batch（批次回测驱动器）+ print_report（汇总报告）
+- [x] engine/__init__.py + strategies/__init__.py：导出batch/factory模块
+
+**数据库修复**
+- [x] results/vault.py：列名规范化（return_pct / annual_return_pct），函数名统一
+- [x] results/query.py：compare函数实际使用min_sharpe参数
+
+**全链路验证**
+- [x] 语法检查：24个Python文件全部通过
+- [x] 回测执行：双均线交叉 MA10/20 + 双均线快速 MA5/15 均正常运行
+- [x] 数据库入库：7条记录持久化成功
+- [x] 跨策略查询：compare/screen 正常返回
+
+### 冷热数据跟踪
+- 本轮起效：效率优先 ✓、最小改动 ✓、先看再改 ✓
+- 未触发：流程4（无排障）
+- 被绕过/违反：无
+
+### 下一阶段
+1. 编写更多策略（布林带、动量、RSI、均值回归等）
+2. 搭建筛选流水线（engine/screener.py）
+3. 模拟跟踪层（paper_trading/）
+4. 实盘接口封装（brokers/）
