@@ -11,14 +11,23 @@
 ## 开局清单
 
 1. 读本文件`AGENTS.md`（唯一必读文件）。
-2. 确定当前任务类型（研究/回测/修改/排障/归档/查询）。
-3. 按需查规则：`rg "关键词" SOP.md`。
-4. 按需查历史经验：`rg "关键词" _sop/lessons.md`或`rg "关键词" _sop/archive/`。
-5. 遵守执行纪律（见SOP.md流程6）。
-6. **一轮即过**：以上5步最多执行一轮。不因"查得不够"回头重查。缺少的上下文在执行中发现时再按需补充，不在开局阶段穷尽。
+2. **读工具地图**：读`_sop/tool-map.md`（量化项目所有已安装工具/引擎/库的索引，含整合链路）。
+3. 确定当前任务类型（研究/回测/修改/排障/归档/查询）。
+4. 按需查规则：`rg "关键词" SOP.md`。
+5. 按需查历史经验：`rg "关键词" _sop/lessons.md`或`rg "关键词" _sop/archive/`。
+6. 遵守执行纪律（见SOP.md流程6）。
+7. **一轮即过**：以上6步最多执行一轮。不因"查得不够"回头重查。缺少的上下文在执行中发现时再按需补充，不在开局阶段穷尽。
 
 ## 项目规则
 
+### 核心能力（来自插件项目的工具）
+- **回测引擎**：khQuant（_pkg_khquant/）、TradingAgents（_pkg_tradingagents/）、qlib（已pip）
+- **ML模型**：LightGBM + XGBoost（已pip）
+- **数据工具**：luopan（skill）、uzi-skill（skill）、Agent-Reach（skill）
+- **Codex增强**：codegraph（代码图）、cocoloop（skill管理）、agency-agents（35个Agent角色）
+- 完整索引见`_sop/tool-map.md`
+
+### 项目自身规则
 - 数据源：AKShare（主）+ Tushare（备）+ yfinance（美股研究）+ Polygon.io（美股生产）
 - 回测：VectorBT（快速因子扫描）+ backtesting.py（简单策略验证）
 - 实盘：Alpaca（美股）→ miniQMT（A股）→ IBKR（全球多市场）

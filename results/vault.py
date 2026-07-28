@@ -4,11 +4,11 @@ import os as _os
 
 _DB_PATH = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "vault.db")
 
-def _get_conn():
+def _connect_db():
     return _db.connect(_DB_PATH)
 
 def init():
-    conn = _get_conn()
+    conn = _connect_db()
     conn.execute("""
         CREATE TABLE IF NOT EXISTS backtest_runs (
             id INTEGER PRIMARY KEY,
@@ -43,7 +43,7 @@ def init():
 def save_run(strategy_name, metrics, result, risk,
              params=None, symbol="", market="",
              cash=100000, commission=0.0003, slippage=0.0):
-    conn = _get_conn()
+    conn = _connect_db()
     next_id = conn.execute("SELECT nextval('run_seq')").fetchone()[0]
     try:
         equity = float(result.get("Equity Final [¥]", 0))
@@ -78,7 +78,7 @@ def save_run(strategy_name, metrics, result, risk,
     return next_id
 
 def query(sql, params=None):
-    conn = _get_conn()
+    conn = _connect_db()
     result = conn.execute(sql, params or []).fetchdf()
     conn.close()
     return result

@@ -10,9 +10,9 @@ def compare(min_sharpe=0.0, min_trades=5):
                ROUND(win_rate_pct, 1) as win_rate,
                num_trades, created_at
         FROM backtest_runs
-        WHERE num_trades >= ?
+        WHERE sharpe_ratio >= ? AND num_trades >= ?
         ORDER BY sharpe_ratio DESC
-    """, [min_trades])
+    """, [min_sharpe, min_trades])
 
 def screen(min_sharpe=1.0, max_dd=20.0, min_trades=5):
     """筛选：夏普>X 且 回撤<Y"""
