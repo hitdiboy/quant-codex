@@ -1,3 +1,9 @@
+# ===== 量化项目 .gitignore =====
+
+# 第三方仓库（克隆到 _pkg_* 目录，不纳入本项目管理）
+_pkg_*/
+_skill_*/
+
 # Python
 __pycache__/
 *.py[cod]
@@ -5,24 +11,23 @@ __pycache__/
 dist/
 build/
 
-# Jupyter
-.ipynb_checkpoints/
+# 数据库文件（由代码自动创建）
+results/vault.db
+results/vault.db.new
+*.db
+*.db.new
 
-# 环境
-.env
-.venv/
-venv/
-
-# 量化数据（不提交原始行情数据）
-*.csv
-*.parquet
-*.h5
-research/data/*.db
-research/data/*.sqlite
-
-# Cognee 临时数据
-%TEMP%\cognee_data\
+# 临时文件
+*.new
+*.bak
+*.tmp
 
 # IDE
 .vscode/
 .idea/
+*.swp
+*.swo
+
+# 系统
+Thumbs.db
+.DS_Store
