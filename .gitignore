@@ -31,3 +31,7 @@ results/vault.db.new
 # 系统
 Thumbs.db
 .DS_Store
+
+data/cache/
+_q_out.txt
+_run_output.txt
