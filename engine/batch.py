@@ -28,13 +28,16 @@ def run_batch(variants, data_getter: Callable, cash=100000, commission=0.0003, s
             for k, v in variant.params.items():
                 setattr(cls, k, v)
 
-            result, metrics, risk = _run_single(cls, data, cash=cash, commission=commission, slippage=slippage)
+            result, metrics, risk = _run_single(cls, data, cash=cash, commission=commission, slippage=slippage, auto_save=False)
 
             outcome["status"] = "success"
             outcome["return_pct"] = metrics.get("\u5e74\u5316\u6536\u76ca\u7387%", 0)
             outcome["sharpe_ratio"] = metrics.get("\u590f\u666e\u6bd4\u7387", 0)
-            outcome["max_drawdown_pct"] = metrics.get("\u6700\u5927\u56de\u62a4%", 0)
+            outcome["max_drawdown_pct"] = metrics.get("\u6700\u5927\u56de\u64a4%", 0)
             outcome["num_trades"] = metrics.get("\u4ea4\u6613\u6b21\u6570", 0)
+            outcome["metrics"] = metrics
+            outcome["result"] = result
+            outcome["risk"] = risk
 
         except Exception as e:
             outcome["status"] = "failed"
@@ -65,7 +68,7 @@ def print_report(report: Dict):
     ok.sort(key=lambda x: x.get("sharpe_ratio", 0), reverse=True)
 
     print(f"--- \u6210\u529f Top10 (\u590f\u666e\u964d\u5e8f) ---")
-    print(f"  {'\u53d8\u4f53':40s} {'\u5e74\u5316%':>8s} {'\u590f\u666e':>8s} {'\u56de\u62a4%':>8s} {'\u4ea4\u6613':>6s}")
+    print(f"  {'\u53d8\u4f53':40s} {'\u5e74\u5316%':>8s} {'\u590f\u666e':>8s} {'\u56de\u64a4%':>8s} {'\u4ea4\u6613':>6s}")
     print(f"  {'-'*40} {'-'*8} {'-'*8} {'-'*8} {'-'*6}")
     for o in ok[:10]:
         n = o["variant_name"][:38]

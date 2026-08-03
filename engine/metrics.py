@@ -29,8 +29,8 @@ def extract_metrics(bt_result) -> dict:
     """从 backtesting.py 结果中提取标准指标"""
     return {
         "年化收益率%": round(bt_result.get("Return [%]", 0), 2),
-        "年化收益%": round(bt_result.get("Annual return [%]", 0), 2),
-        "年化波动%": round(bt_result.get("Annual volatility [%]", 0), 2),
+        "年化收益%": round(bt_result.get("Return (Ann.) [%]", 0), 2),
+        "年化波动%": round(bt_result.get("Volatility (Ann.) [%]", 0), 2),
         "夏普比率": round(bt_result.get("Sharpe Ratio", 0), 3),
         "最大回撤%": round(bt_result.get("Max. Drawdown [%]", 0), 2),
         "卡玛比率": round(bt_result.get("Calmar Ratio", 0), 3) if bt_result.get("Calmar Ratio") else 0,

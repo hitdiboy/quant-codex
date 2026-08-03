@@ -16,6 +16,7 @@ def run(
     commission: float = 0.0003,
     slippage: float = 0.0,
     exclusive_orders: bool = True,
+    auto_save: bool = True,
     **kwargs,
 ):
     """统一回测入口
@@ -53,7 +54,8 @@ def run(
     metrics = extract_metrics(result._series if hasattr(result, '_series') else result)
 
     # ---- 自动保存 ----
-    _auto_save(result, metrics, risk_warnings, strategy_class, data, cash, commission, slippage)
+    if auto_save:
+        _auto_save(result, metrics, risk_warnings, strategy_class, data, cash, commission, slippage)
 
     return result, metrics, risk_warnings
 

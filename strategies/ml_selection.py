@@ -10,24 +10,29 @@ class MLSelection(BaseStrategy):
     lookback = 60
 
     def init(self):
-        self.pred = None
+        from data.factors.pipeline import prepare, predict as _predict
+        _df = pd.DataFrame({
+            "Close": self.data.Close,
+            "High": self.data.High,
+            "Low": self.data.Low,
+            "Volume": self.data.Volume,
+        }, index=self.data.index)
+        try:
+            _features = prepare(_df)
+            if len(_features) == 0 or self.model is None:
+                self.pred_map = {}
+                return
+            _preds = _predict(self.model, _features)
+            self.pred_map = dict(zip(_features.index, _preds))
+        except Exception:
+            self.pred_map = {}
 
     def next(self):
-        if len(self.data) < self.lookback:
+        if not self.pred_map:
             return
-
-        df = pd.DataFrame({
-            "Close": self.data.Close[-self.lookback:],
-            "High": self.data.High[-self.lookback:],
-            "Low": self.data.Low[-self.lookback:],
-            "Volume": self.data.Volume[-self.lookback:],
-        })
-        from data.factors.pipeline import prepare, predict
-        features = prepare(df)
-        if len(features) == 0:
+        pred = self.pred_map.get(self.data.index[-1])
+        if pred is None:
             return
-        pred = predict(self.model, features.iloc[-1:]).iloc[0]
-
         if pred > 0 and not self.position:
             self.buy()
         elif pred < 0 and self.position:
