@@ -58,3 +58,21 @@
 ## 项目清理
 **背景：** 新全局SOP（~/.codex/skills/global-sop/SKILL.md）成为唯一规则源后，项目内旧SOP草稿（_sop/archive/）、废弃技术（legacy/）、一次性脚本（_temp_* _gen_* _test_*等）已无保留价值。
 **规则：** 全局SOP定稿后，项目内旧SOP草稿即时归档清理，不在archive中保留多版历史；一次性脚本使用完后即刻删除，不留在根目录。
+
+---
+
+## 因子引擎
+
+### Alpha191 已在 engine/factors/alpha191/ 完整实现
+**背景：** 用户询问 Alpha191 因子体系是否可用以及具体内容。检查发现本项目 engine/factors/alpha191/ 下已有完整实现：
+- alpha191_formulas.py（44KB）：191 个因子公式，从 alpha001 到 alpha191 全部覆盖
+- alpha_compute.py：多线程并行调度，自动用满 CPU
+- alpha_formulas_utils.py：50+ 算子工具函数（delay/rank/corr/cov/ema 等）
+- run_alpha191.py：入口，直连本地 parquet 缓存构建矩阵再计算
+
+**规则：** 需因子计算时直接调用 compute_factors(codes=[...]) 即可，无需额外安装或从外部导入。Alpha191 是公式体系（不是软件包），已在本地实现为 Python 函数。
+
+---
+
+## 版本记录
+- 2026-08-04：新增"因子引擎 - Alpha191 已在 engine/factors/alpha191/ 完整实现"条目。

@@ -234,3 +234,24 @@
 - _sop/ 目录从 8个文件精简到 3个活跃文件 + 1个归档参考
 - 根目录从 20个文件精简到 5个核心文件（_run_weekly.py, AGENTS.md, README.md, .gitignore + 子目录）
 - 全局SOP已在 ~/.codex/skills/global-sop/SKILL.md，项目不再存储规则
+
+### 2026-08-04 — 确认 Alpha191 因子引擎已就绪
+
+**本轮操作：**
+- 读取项目完整状态
+- 确认 Alpha191 191个因子公式已在 engine/factors/alpha191/ 全部实现
+- 验证入口 compute_factors() 可用，可直连本地 parquet 缓存
+
+**新增/变更：**
+- engine/factors/alpha191/（新增，含 alpha191_formulas.py 44KB、alpha_compute.py、run_alpha191.py 等）
+
+**归档状态：**
+- handover.md 已更新（最新断点 2026-08-04）
+- lessons.md 待新增 Alpha191 条目（有内容可追加则追加，无则跳过）
+- 已提交 git
+
+**下一步：**
+1. 分析达标策略
+2. 模拟跟踪启动
+3. 定时自动化流水线
+4. 实盘接入
