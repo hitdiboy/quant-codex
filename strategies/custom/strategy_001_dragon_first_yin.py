@@ -9,21 +9,33 @@ import pandas as pd
 
 class DragonFirstYin(BaseStrategy):
     name = "龙首阴"
-    description = "连续涨停后首阴博弈第二波拉升(v5 — 信号评分动态仓位)"
+    description = "连续涨停后首阴博弈第二波拉升(改5移动止损 — 2天持仓+移动止损3.5%+分批止盈5%)"
     custom_id = "C001"
+
+    # ---- 板块限定（仅创业板/中小板/科创板，v6新增） ----
+    stock_code = ""
+    allowed_boards = ["中小板", "科创板"]
+
+    @staticmethod
+    def classify_board(code):
+        if code.startswith("688"): return "科创板"
+        if code.startswith("300"): return "创业板"
+        if code.startswith("002"): return "中小板"
+        return "其他"
+
 
     # ---- 核心参数（已通过板块分析+参数测试优化） ----
     min_limit_ups = 2
-    max_vol_ratio = 2.5
+    max_vol_ratio = 1.5
     limit_up_threshold = 0.098
     use_fake_yin = True
     atr_ratio_limit = 0.12
     yin_depth_pct = -8.0
     stop_loss_atr = 3.0
-    take_profit_atr = 8.0
+    take_profit_atr = 3.0
     atr_period = 14
-    entry_pct = 0.2
-    max_hold_days = 5
+    entry_pct = 0.10
+    max_hold_days = 2
     use_market_filter = True
 
     # ---- 加仓/等待参数 ----
@@ -34,19 +46,20 @@ class DragonFirstYin(BaseStrategy):
     # ---- 信号强度评分参数(v5新增) ----
     use_signal_scoring = True
     base_entry_pct = 0.10
-    max_entry_pct = 0.30
+    max_entry_pct = 0.15
 
+    use_trend_filter = True  # v6+: close>MA20才入场
     params = {
         "min_limit_ups": (2, "最少连续涨停数"),
-        "max_vol_ratio": (2.5, "首阴日最大量比(倍)"),
+        "max_vol_ratio": (1.5, "首阴日最大量比(倍)"),
         "limit_up_threshold": (0.098, "涨停判定阈值"),
         "use_fake_yin": (True, "是否认假阴线"),
         "atr_ratio_limit": (0.12, "ATR/股价上限"),
         "stop_loss_atr": (3.0, "ATR止损倍数"),
-        "take_profit_atr": (8.0, "ATR止盈倍数"),
+        "take_profit_atr": (4.0, "ATR止盈倍数"),
         "atr_period": (14, "ATR周期"),
-        "entry_pct": (0.2, "试探仓比例(评分版用base/max_entry_pct)"),
-        "max_hold_days": (5, "最大持仓天数"),
+        "entry_pct": (0.10, "试探仓比例(评分版用base/max_entry_pct)"),
+        "max_hold_days": (2, "最大持仓天数"),
         "use_market_filter": (True, "是否启用大盘状态过滤"),
         "yin_depth_pct": (-8.0, "首阴最深跌幅%(相对上个涨停收盘)"),
         "add_window_days": (5, "加仓窗口期(天)"),
@@ -54,7 +67,10 @@ class DragonFirstYin(BaseStrategy):
         "real_yin_wait_days": (3, "真阴等待反包天数"),
         "use_signal_scoring": (True, "启用信号强度评分"),
         "base_entry_pct": (0.10, "最低入场比例(评分0分时)"),
-        "max_entry_pct": (0.30, "最高入场比例(评分100分时)"),
+        "stock_code": ("", "股票代码(用于板块判定)"),
+        "allowed_boards": (["中小板", "科创板"], "允许交易的板块列表"),
+        "use_trend_filter": (True, "是否启用趋势过滤(close>MA20)"),
+        "max_entry_pct": (0.15, "最高入场比例(评分100分时)"),
     }
 
     def _calc_signal_score(self, streak, vol_ratio, yin_depth, atr_ratio, market_ok):
@@ -100,6 +116,20 @@ class DragonFirstYin(BaseStrategy):
         volume = self.data.Volume
         open_p = self.data.Open
 
+        # ---- board dynamic params (v6+) ----
+        if self.stock_code:
+            prefix = self.stock_code[:3]
+            if prefix == "688":
+                # 科创板宽松版: 涨跌幅20%·1连板·缩量2.0·ATR0.15·止损2.5
+                self.limit_up_threshold = 0.198
+                self.atr_ratio_limit = 0.15
+                self.stop_loss_atr = 2.5
+                self.take_profit_atr = 4.0
+                self.yin_depth_pct = -12.0
+                self.real_yin_wait_days = 2
+                self.min_limit_ups = 1
+            # 创业板已移除(v7)
+            # 中小板(002)保持默认值
         # 连续涨停计数
         streak_arr = np.zeros(len(close))
         cnt = 0
@@ -139,16 +169,33 @@ class DragonFirstYin(BaseStrategy):
             name="VolMA5"
         )
 
+        # 20日均线
+        self.ma20 = self.I(
+            lambda: pd.Series(close).rolling(20).mean().values,
+            name="MA20"
+        )
+
         # 状态变量
         self._yin_high = None
         self._entry_bar = None
         self._add_counts = []
         self._real_yin_signal = None
+        self._trail_high = 0.0
+        self._partial_out = False
+        self._entry_price = 0.0
+
+        # 板块限定检查
+        self._board_ok = True
+        if self.stock_code:
+            board = self.classify_board(self.stock_code)
+            self._board_ok = board in self.allowed_boards
 
     def next(self):
         if len(self.data) < max(self.atr_period, 20) + 1:
             return
 
+        if not self._board_ok:
+            return
         i = -1
         close = float(self.data.Close[i])
         prev_close = float(self.data.Close[-2])
@@ -190,7 +237,14 @@ class DragonFirstYin(BaseStrategy):
             yin_depth = 0
             depth_ok = True
 
-        basic_ok = not_limit_down and vol_ok and atr_ok and depth_ok
+
+        # 趋势过滤(v6+): 收盘价>MA20才入场
+        trend_ok = True
+        if self.use_trend_filter and hasattr(self, "ma20"):
+            ma20_val = float(self.ma20[i])
+            trend_ok = close > ma20_val
+
+        basic_ok = not_limit_down and vol_ok and atr_ok and depth_ok and trend_ok
 
         # ---- 信号强度评分 ----
         if self.use_signal_scoring:
@@ -198,8 +252,12 @@ class DragonFirstYin(BaseStrategy):
                 streak_prev, vol_ratio, yin_depth, atr_ratio, market_ok
             )
             # 评分→动态仓位比例
-            pct_range = self.max_entry_pct - self.base_entry_pct
-            dynamic_pct = self.base_entry_pct + pct_range * (score / 100.0)
+            # 评分分段映射(旧线性: pct_range = self.max_entry_pct - self.base_entry_pct)
+            # segmented mapping
+            if score < 50: dynamic_pct = 0.0
+            elif score < 65: dynamic_pct = 0.10
+            elif score < 80: dynamic_pct = 0.12
+            else: dynamic_pct = 0.15
         else:
             score = 50
             dynamic_pct = self.entry_pct
@@ -223,7 +281,8 @@ class DragonFirstYin(BaseStrategy):
                     if n_shares >= 100:
                         sl = close - self.stop_loss_atr * atr_val
                         tp = close + self.take_profit_atr * atr_val
-                        self.buy(size=n_shares, sl=sl, tp=tp)
+                        self.buy(size=n_shares)
+                        self._entry_price = float(self.data.Close[-1])
                         self._yin_high = sig_high
                         self._entry_bar = len(self.data) - 1
                         self._real_yin_signal = None
@@ -240,7 +299,8 @@ class DragonFirstYin(BaseStrategy):
             if n_shares >= 100:
                 sl = close - self.stop_loss_atr * atr_val
                 tp = close + self.take_profit_atr * atr_val
-                self.buy(size=n_shares, sl=sl, tp=tp)
+                self.buy(size=n_shares)
+                self._entry_price = float(self.data.Close[-1])
                 self._yin_high = high
                 self._entry_bar = len(self.data) - 1
                 self._add_counts = []
@@ -259,15 +319,43 @@ class DragonFirstYin(BaseStrategy):
                     add_shares = int(add_cash / close / 100) * 100
                     if add_shares >= 100:
                         self.buy(size=add_shares)
-                        self._add_counts.append(len(self.data) - 1)
+                        # 加仓时更新持仓均价
+                        old_cost = self._entry_price * (self.position.size - add_shares)
+                        self._entry_price = (old_cost + float(self.data.Close[-1]) * add_shares) / self.position.size
                         self._yin_high = high
 
-            # 时间止损+逐批减仓
+            # ========== 移动止损出场管理（重构版） ==========
             if self._entry_bar is not None:
                 bars_held = len(self.data) - self._entry_bar
-                if bars_held > self.max_hold_days:
-                    if (len(self._add_counts) > 0 and
-                        bars_held <= self.max_hold_days + 2):
-                        self.sell(size=self.position.size // 3)
+                self._trail_high = max(self._trail_high, close)
+                entry_price = self._entry_price
+                profit_pct = (close - entry_price) / entry_price * 100
+
+                # ① 分批止盈：盈利≥5%时出一半锁定利润
+                if profit_pct >= 5.0 and not self._partial_out and self.position.size >= 200:
+                    self.sell(size=self.position.size // 2)
+                    self._partial_out = True
+
+                # ② 移动止损：从最高点回撤3.5%则清仓（已出半仓时缩紧到2.5%）
+                dd_limit = 2.5 if self._partial_out else 3.5
+                if self._trail_high > 0:
+                    drawdown = (self._trail_high - close) / self._trail_high * 100
+                    if drawdown >= dd_limit:
+                        self.position.close()
+                        return
+
+                # ③ 硬止损：亏损超过7%直接走
+                if profit_pct <= -7.0:
+                    self.position.close()
+                    return
+
+                # ④ 时间止损：持仓超过2天强制出场
+                if bars_held >= 2:
+                    if self._partial_out and bars_held < 3:
+                        pass
                     else:
                         self.position.close()
+                        return
+
+
+

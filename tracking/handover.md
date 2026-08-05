@@ -1,33 +1,30 @@
 # 交接文档 - 量化交易项目
-# 最后更新: 2026-08-05
+# 最后更新: 2026-08-06
 
 ## 当前活跃状态
 
-- 阶段: 全链路流水线 v2 跑通 + Alpha191 因子引擎就绪
-- 缓存: 5111只A股，全部最新到 2026-08-03
-- 回测: 2040次全部成功，0失败，总耗时455秒
-- DB: 3558条回测记录（DuckDB）
-- 策略: 34个（含双均线/MACD/海龟/RSI/布林带/动量等）
-- 标的: 12个（7A股+5美股）
-- Alpha191: 191个因子公式已全部实现并集成到项目
-- 模拟增强: engine/costs.py（交易成本）、engine/sim_rules.py（T+1/涨跌停/部分成交）
+- 阶段: 龙首阴策略（C001）第5轮迭代完成
+- 策略版本: 改5移动止损（2天持仓+移动止损3.5%+分批止盈5%+硬止损7%）
+- 回测范围: 1401只（中小板919+科创板482）
+- 结果:
+  - 科创板: 27信号, 正占比51.9%, 平均收益+0.09%, 胜率45.1%
+  - 中小板: 161信号, 正占比33.5%, 平均收益-0.11%, 胜率31.8%
+- 缓存: 5111只A股（quant/data/cache/）
+- 策略: 34个基础 + 1个自定义龙首阴
 
 ## 最近活跃断点
 
-2026-08-05:
+2026-08-06:
   Done:
-    - 新增 engine/costs.py（佣金/印花税/过户费/滑点计算）
-    - 新增 engine/sim_rules.py（T+1跟踪/涨跌停限制/部分成交模拟）
-    - 重构 engine/backtest.py 集成 sim_config 参数
-    - 适配 engine/batch.py 传递新参数
+    - 改1评分50 -> 改2止盈3 -> 改3持仓3 -> 改4科创优化 -> 改5移动止损
+    - 出场逻辑重构：固定ATR止损 -> 移动止损+分批止盈+时间止损
+    - 修复 self.position.price 不存在bug, 改为 _entry_price 手动跟踪
   Pending:
-    - 模拟跟踪启动（paper_trading/monitor.py + tracker.py）
-    - 定时自动化流水线
-    - 实盘接入
+    - 入场质量提升（加确认条件，第二天缩量企稳才进）
+    - 板块差异化处理（按历史有效个股/板块建立白名单）
+    - 更多自定义策略加入策略池
 
 ## 快速启动
 
 cd quant-codex && python _run_weekly.py              # 全链路回测
-cd quant-codex && python engine/factors/alpha191/run_alpha191.py  # Alpha191 因子计算
-cd quant-codex && python paper_trading/monitor.py    # 策略监控
-cd quant-codex && python paper_trading/tracker.py    # 模拟跟踪报告
+cd quant-codex && python scripts/_run_all_stocks.py  # 龙首阴全量回测
