@@ -3,7 +3,7 @@ import time as _time
 from typing import Any, Callable, Dict, List
 
 
-def run_batch(variants, data_getter: Callable, cash=100000, commission=0.0003, slippage=0.0, tag="") -> Dict:
+def run_batch(variants, data_getter: Callable, cash=100000, commission=0.0003, slippage=0.0, sim_config=None, tag="") -> Dict:
     """运行一批策略变体"""
     from engine.backtest import run as _run_single
 
@@ -28,7 +28,7 @@ def run_batch(variants, data_getter: Callable, cash=100000, commission=0.0003, s
             for k, v in variant.params.items():
                 setattr(cls, k, v)
 
-            result, metrics, risk = _run_single(cls, data, cash=cash, commission=commission, slippage=slippage, auto_save=False)
+            result, metrics, risk = _run_single(cls, data, cash=cash, commission=commission, slippage=slippage, sim_config=sim_config, auto_save=False)
 
             outcome["status"] = "success"
             outcome["return_pct"] = metrics.get("\u5e74\u5316\u6536\u76ca\u7387%", 0)
