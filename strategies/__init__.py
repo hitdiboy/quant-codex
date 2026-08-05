@@ -1,5 +1,8 @@
 # strategies - 全部34个策略统一注册
-from .factory import StrategyFactory, StrategyVariant
+# 第35个: 龙首阴策略 (DragonFirstYin)
+
+from .custom import __all_custom__
+from .custom.strategy_001_dragon_first_yin import DragonFirstYin
 
 from .ma_cross import MaCross
 from .bollinger import BollingerBreakout
@@ -36,4 +39,4 @@ from .triple_screen import TripleScreen
 from .momentum_breakout import MomentumBreakout
 from .vwap_strategy import VWAPStrategy
 
-__all__ = __all_strategies__ = [MaCross, BollingerBreakout, RsiReversal, Momentum, DualMomentum, VolatilityBreakout, MLSelection, GridTrading, TurtleTrading, ChannelBreakout, BollingerReversion, MACDStrategy, TripleMA, MeanReversion, AdaptiveMA, SuperTrend, DonchianBreakout, WmaCross, RSIOverbought, KDJStrategy, ZScoreReversion, VolumeBreakout, OBVMomentum, ATRTrailing, KeltnerChannel, TurtleMAFilter, MultiTimeMomentum, LinearRegChannel, MACDRSI, PriceChannel, ParabolicSAR, TripleScreen, MomentumBreakout, VWAPStrategy]
+__all__ = __all_strategies__ = [MaCross, BollingerBreakout, RsiReversal, Momentum, DualMomentum, VolatilityBreakout, MLSelection, GridTrading, TurtleTrading, ChannelBreakout, BollingerReversion, MACDStrategy, TripleMA, MeanReversion, AdaptiveMA, SuperTrend, DonchianBreakout, WmaCross, RSIOverbought, KDJStrategy, ZScoreReversion, VolumeBreakout, OBVMomentum, ATRTrailing, KeltnerChannel, TurtleMAFilter, MultiTimeMomentum, LinearRegChannel, MACDRSI, PriceChannel, ParabolicSAR, TripleScreen, MomentumBreakout, VWAPStrategy] + __all_custom__
