@@ -37,14 +37,14 @@ def init():
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ''')
-    conn.execute('CREATE SEQUENCE IF NOT EXISTS run_seq')
+    # not using sequence, using MAX(id)+1
     conn.close()
 
 def save_run(strategy_name, metrics, result, risk,
              params=None, symbol='', market='',
              cash=100000, commission=0.0003, slippage=0.0):
     conn = _connect_db()
-    next_id = conn.execute("SELECT nextval('run_seq')").fetchone()[0]
+    next_id = conn.execute("SELECT COALESCE(MAX(id), 0) + 1 FROM backtest_runs").fetchone()[0]
     try:
         equity = float(result.get('Equity Final [$]', 0))
     except (KeyError, TypeError, AttributeError):

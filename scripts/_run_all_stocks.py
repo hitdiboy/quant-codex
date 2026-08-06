@@ -1,5 +1,5 @@
-# -*- coding: utf-8 -*-
-"""全量回测：跑所有中小板+科创板"""
+﻿# -*- coding: utf-8 -*-
+"""鍏ㄩ噺鍥炴祴锛氳窇鎵€鏈変腑灏忔澘+绉戝垱鏉?""
 import sys, os, time, pandas as pd, numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), os.pardir))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), os.pardir, "strategies"))
@@ -28,12 +28,12 @@ files = sorted([f.replace(".parquet","") for f in os.listdir(CACHE)
          if f.endswith(".parquet") and not f.startswith("_")
          and f[:3] in ("688","002")])
 
-board_data = {"科创板":[],"中小板":[]}
+board_data = {"绉戝垱鏉?:[],"涓皬鏉?:[]}
 total_signal = 0
 start_ts = time.time()
 total = len(files)
 
-print(f"全量回测开始：{total}只股票（中小板+科创板）")
+print(f"鍏ㄩ噺鍥炴祴寮€濮嬶細{total}鍙偂绁紙涓皬鏉?绉戝垱鏉匡級")
 print("=" * 90)
 
 for idx, code in enumerate(files):
@@ -92,17 +92,17 @@ for idx, code in enumerate(files):
 elapsed = round(time.time() - start_ts, 1)
 print()
 print("=" * 90)
-print("全量回测结果（v13: 改5移动止损 — 2天持仓+移动止损3.5%+分批止盈5%）")
+print("鍏ㄩ噺鍥炴祴缁撴灉锛坴13: 鏀?绉诲姩姝㈡崯 鈥?2澶╂寔浠?绉诲姩姝㈡崯3.5%+鍒嗘壒姝㈢泩5%锛?)
 print("=" * 90)
-print(f"总样本: {total}只, 有信号: {total_signal}只")
+print(f"鎬绘牱鏈? {total}鍙? 鏈変俊鍙? {total_signal}鍙?)
 print()
 
-for board in ["科创板","中小板"]:
-    prefix = "688" if board == "科创板" else "002"
+for board in ["绉戝垱鏉?,"涓皬鏉?]:
+    prefix = "688" if board == "绉戝垱鏉? else "002"
     records = board_data[board]
     n = sum(1 for c in files if c[:3] == prefix)
     if not records:
-        print(f"{board}: {n}只, 信号=0")
+        print(f"{board}: {n}鍙? 淇″彿=0")
         continue
     rets = [r["ret"] for r in records]
     positive = sum(1 for r in rets if r > 0)
@@ -116,13 +116,13 @@ for board in ["科创板","中小板"]:
     neg = sum(1 for r in rets if r < 0)
     zero = sum(1 for r in rets if r == 0)
 
-    print(f"{board}: {n}只, 信号={len(records)}, 正={positive}, 负={neg}, 平={zero}")
-    print(f"      正占比={positive/len(records)*100:.1f}%, 胜率={avg_wr:.1f}%, 平均收益={avg_ret:.2f}%, 中位收益={med_ret:.2f}%, 夏普={avg_shp:.3f}")
+    print(f"{board}: {n}鍙? 淇″彿={len(records)}, 姝?{positive}, 璐?{neg}, 骞?{zero}")
+    print(f"      姝ｅ崰姣?{positive/len(records)*100:.1f}%, 鑳滅巼={avg_wr:.1f}%, 骞冲潎鏀剁泭={avg_ret:.2f}%, 涓綅鏀剁泭={med_ret:.2f}%, 澶忔櫘={avg_shp:.3f}")
 
     top5 = sorted(records, key=lambda r: r["ret"], reverse=True)[:5]
     codes = ", ".join(f'{r["code"]}(+{r["ret"]:.1f}%)' for r in top5)
-    print(f"      前5: {codes}")
+    print(f"      鍓?: {codes}")
 
 print()
-print(f"耗时: {elapsed}s")
-print("完成")
+print(f"鑰楁椂: {elapsed}s")
+print("瀹屾垚")
