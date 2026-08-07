@@ -1,30 +1,38 @@
-# 交接文档 - 量化交易项目
-# 最后更新: 2026-08-06
+# 交接文档 — 量化交易项目
+# 最后更新: 2026-08-07
 
 ## 当前活跃状态
 
-- 阶段: 龙首阴策略（C001）第5轮迭代完成
-- 策略版本: 改5移动止损（2天持仓+移动止损3.5%+分批止盈5%+硬止损7%）
-- 回测范围: 1401只（中小板919+科创板482）
-- 结果:
-  - 科创板: 27信号, 正占比51.9%, 平均收益+0.09%, 胜率45.1%
-  - 中小板: 161信号, 正占比33.5%, 平均收益-0.11%, 胜率31.8%
-- 缓存: 5111只A股（quant/data/cache/）
-- 策略: 34个基础 + 1个自定义龙首阴
+- 阶段: 龙首阴监控已接入腾讯实时行情
+- 实时数据源: 腾讯行情API（qt.gtimg.cn），替代不可用的东财push接口
+- 监控模式: --realtime 每30分钟盘中自动更新，15:05收盘最终更新
+- 定时任务: 
+  - "龙首阴盘中跟踪" 每日9:30启动/每30分重复/持续6小时
+  - "龙首阴实时跟踪" 每日15:05收盘更新
+- 持仓状态: 49只持仓实时跟踪，2已平仓（硬止损-8%）
+- 数据缓存: data/cache/ + data/cache/cn/ 双目录兼容
+- 策略版本: v14（移动止损版），板块限定(300+002+688)
+- 策略池: 34个基础 + 1个自定义龙首阴
 
 ## 最近活跃断点
 
-2026-08-06:
+2026-08-07:
   Done:
-    - 改1评分50 -> 改2止盈3 -> 改3持仓3 -> 改4科创优化 -> 改5移动止损
-    - 出场逻辑重构：固定ATR止损 -> 移动止损+分批止盈+时间止损
-    - 修复 self.position.price 不存在bug, 改为 _entry_price 手动跟踪
+    - 创建腾讯实时行情接口 data/fetch/tencent_realtime.py
+    - 重写 dragon_monitor.py，新增 --realtime 模式
+    - 设置 Windows 定时任务（盘中+收盘自动更新）
+    - 修复读取双缓存目录兼容性
   Pending:
-    - 入场质量提升（加确认条件，第二天缩量企稳才进）
-    - 板块差异化处理（按历史有效个股/板块建立白名单）
+    - 龙首阴策略持续迭代优化
+    - 入场质量提升（加确认条件，缩量企稳才入场）
+    - 板块差异化处理
     - 更多自定义策略加入策略池
+    - _run_weekly.py 全链路定时执行
 
 ## 快速启动
 
-cd quant-codex && python _run_weekly.py              # 全链路回测
-cd quant-codex && python scripts/_run_all_stocks.py  # 龙首阴全量回测
+cd C:\Users\Administrator\Codex-Workspace\quant-codex
+python paper_trading/dragon_monitor.py --realtime    # 实时更新持仓
+python paper_trading/dragon_monitor.py --scan         # 扫描新信号
+python paper_trading/dragon_monitor.py --track        # 缓存数据跟踪
+python full_dragon.py                                 # 龙首阴全量回测
