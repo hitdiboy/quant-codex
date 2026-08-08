@@ -1,38 +1,36 @@
 # 交接文档 — 量化交易项目
-# 最后更新: 2026-08-07
+# 最后更新: 2026-08-08
 
 ## 当前活跃状态
 
-- 阶段: 龙首阴监控已接入腾讯实时行情
-- 实时数据源: 腾讯行情API（qt.gtimg.cn），替代不可用的东财push接口
-- 监控模式: --realtime 每30分钟盘中自动更新，15:05收盘最终更新
-- 定时任务: 
-  - "龙首阴盘中跟踪" 每日9:30启动/每30分重复/持续6小时
-  - "龙首阴实时跟踪" 每日15:05收盘更新
-- 持仓状态: 49只持仓实时跟踪，2已平仓（硬止损-8%）
-- 数据缓存: data/cache/ + data/cache/cn/ 双目录兼容
-- 策略版本: v14（移动止损版），板块限定(300+002+688)
-- 策略池: 34个基础 + 1个自定义龙首阴
+- 阶段: 龙首阴v35开发完成（板块轮动+MACD/KDJ+动态加仓）
+- 策略版本: v35（板块轮动过滤增强、MACD/KDJ双重过滤、五档动态仓位）
+- 板块限定: 创业板300 + 中小板002 + 科创板688
+- 数据缓存: 5116只A股parquet（data/cache/）
+- 策略池: 34个基础 + 1个自定义龙首阴（v35）
 
 ## 最近活跃断点
 
-2026-08-07:
+2026-08-08:
   Done:
-    - 创建腾讯实时行情接口 data/fetch/tencent_realtime.py
-    - 重写 dragon_monitor.py，新增 --realtime 模式
-    - 设置 Windows 定时任务（盘中+收盘自动更新）
-    - 修复读取双缓存目录兼容性
+    - 龙首阴v35：三方向优化一次性实现
+      - 板块轮动增强：各板块独立指数（399006/399005/000688），条件加强为收盘>MA20且MA5>MA20
+      - MACD/KDJ辅助确认：DIF>DEA+MACD柱>0 + K>D+K>20
+      - 动态加仓优化：五档仓位（85/70/55/40分档），按信号评分动态分配
+    - 快速扫描测试完成（纯numpy，35秒扫2337只）
+    - 入口信号过滤对比：
+      * 创业板：798→288（-64%弱信号）
+      * 科创板：30→151（科创板参数调整后放宽）
+      * 中小板：495→312（-37%）
   Pending:
-    - 龙首阴策略持续迭代优化
-    - 入场质量提升（加确认条件，缩量企稳才入场）
-    - 板块差异化处理
+    - 入场后表现跟踪（快速统计入场后N天内涨幅/胜率）
+    - 全量回测跑完整绩效指标（当前回测引擎太慢，需优化）
     - 更多自定义策略加入策略池
-    - _run_weekly.py 全链路定时执行
+    - 每日定时自动化流水线
 
 ## 快速启动
 
 cd C:\Users\Administrator\Codex-Workspace\quant-codex
-python paper_trading/dragon_monitor.py --realtime    # 实时更新持仓
-python paper_trading/dragon_monitor.py --scan         # 扫描新信号
-python paper_trading/dragon_monitor.py --track        # 缓存数据跟踪
-python full_dragon.py                                 # 龙首阴全量回测
+python -c "from strategies.custom.strategy_001_dragon_first_yin import DragonFirstYin; print('v35 OK:', DragonFirstYin.description)"
+python _scan_fast.py        # 快速信号扫描（纯numpy）
+python full_dragon.py       # 龙首阴全量回测（较慢）

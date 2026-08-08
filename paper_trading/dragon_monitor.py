@@ -139,6 +139,12 @@ def auto_buy(code, detail, positions, signals):
     for sig in signals:
         if sig["code"]==code and sig.get("status") in ("signal","buy"): return False, "已有未完成信号"
     score = detail["score"]; price = detail["close"]
+def auto_buy(code, detail, positions, signals, buy_price=None):
+    today = str(datetime.date.today())
+    if code in positions: return False, "已持仓"
+    for sig in signals:
+        if sig["code"]==code and sig.get("status") in ("signal","buy"): return False, "已有未完成信号"
+    score = detail["score"]; price = buy_price or detail["close"]
     amt = calc_size(score, 1000000)
     shares = int(amt/price/100)*100
     if shares < 100: return False, "金额不足100股"
@@ -151,6 +157,31 @@ def auto_buy(code, detail, positions, signals):
                        "current_price":price,"highest_price":price,"score":score,"bars_held":0}
     save_positions(positions)
     return True, f"买入 {shares}股 @ {price}"
+    save_positions(positions)
+    return True, f"买入 {shares}股 @ {price}"
+
+def confirm_signal(code, signal_date, signal_price, signal_volume):
+    try:
+        df = read_from_cache(code)
+        if df is None or len(df) < 3:
+            return False, None, "数据不足"
+        sd = pd.to_datetime(signal_date)
+        idx = df.index.get_indexer([sd], method='pad')[0]
+        if idx >= len(df) - 1:
+            return False, None, "无后续交易日"
+        cr = df.iloc[idx + 1]
+        cc = float(cr["Close"]); cv = float(cr["Volume"])
+        vr = cv / signal_volume if signal_volume > 0 else 999
+        pr = cc / signal_price
+        reasons = []
+        if vr > 1.3: reasons.append(f"放量({vr:.2f}x)")
+        if pr < 0.97: reasons.append(f"续跌({pr:.2%})")
+        if reasons: return False, None, "; ".join(reasons)
+        return True, {"date":str(df.index[idx+1].date()),"close":cc,"volume":int(cv),"vol_ratio":round(vr,2),"price_ratio":round(pr,4)}, ""
+    except Exception as e:
+        return False, None, str(e)
+
+def _fetch_realtime_prices(codes):
 def _fetch_realtime_prices(codes):
     if not codes:
         return {}
